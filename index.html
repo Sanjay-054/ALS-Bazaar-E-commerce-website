@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ALS — Mini E‑commerce (Login + Product List)</title>
+  <nav>
+
+  </nav>
+  <style>
+    :root{--blue:#2874f0;--yellow:#ffcc00;--muted:#6b7280;--card:#ffffff;--bg:#f3f4f6}
+    *{box-sizing:border-box}
+    body{font-family:Inter,system-ui,Segoe UI,Roboto,-apple-system,Helvetica,Arial,sans-serif;margin:0;background:var(--bg);color:#111}
+    /* header */
+    .topbar{background:var(--blue);color:white;padding:12px 18px;display:flex;align-items:center;gap:16px}
+    .logo{display:flex;gap:10px;align-items:center;font-weight:700;font-size:20px}
+    .logo .badge{background:var(--yellow);color:#111;padding:6px 8px;border-radius:4px;font-weight:800}
+    .search{flex:1;display:flex;align-items:center}
+    .search input{width:100%;padding:8px 12px;border-radius:4px;border:0;outline:none}
+    .top-actions{display:flex;gap:8px}
+    .top-actions button{background:transparent;border:1px solid rgba(255,255,255,0.2);color:white;padding:8px 12px;border-radius:4px;cursor:pointer}
+
+    /* layout */
+    .container{max-width:1200px;margin:20px auto;padding:0 16px}
+    .layout{display:flex;gap:18px}
+    .sidebar{width:220px}
+    .card{background:var(--card);border-radius:8px;padding:14px;box-shadow:0 2px 6px rgba(16,24,40,0.06)}
+    .category-list{display:flex;flex-direction:column;gap:8px}
+    .category-item{padding:10px;border-radius:6px;cursor:pointer}
+    .category-item:hover{background:#eef2ff}
+    .category-item.active{background:var(--blue);color:white}
+
+    /* products list - vertical */
+    .products{flex:1;display:flex;flex-direction:column;gap:12px}
+    .prod-row{display:flex;gap:12px;align-items:center;padding:12px;border-radius:8px;background:white}
+    .prod-image{width:120px;height:120px;border-radius:6px;flex-shrink:0;background:#eef2ff;display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--muted)}
+    .prod-meta{flex:1}
+    .prod-title{font-weight:600;margin-bottom:6px}
+    .prod-desc{color:var(--muted);font-size:13px;margin-bottom:8px}
+    .prod-price{font-weight:700;margin-right:12px}
+    .prod-actions{display:flex;gap:8px}
+    .btn{padding:8px 12px;border-radius:6px;border:0;cursor:pointer}
+    .btn-primary{background:var(--blue);color:white}
+    .btn-outline{background:transparent;border:1px solid #ddd}
+
+    /* login view */
+#loginView {
+position: fixed;
+top: 0;
+left: 0;
+width: 100vw;
+height: 100vh;
+display: flex;
+align-items: center;
+justify-content: center;
+background: url('Login page image.jpg') center center / cover no-repeat;
+background-size: cover;
+background-position: center;
+background-repeat: no-repeat;
+}
+.centered{min-height:70vh;display:flex;align-items:center;justify-content:center}
+.login-box{width:360px;background:rgba(255,255,255,0.9);padding:20px;border-radius:10px;backdrop-filter:blur(6px)}
+.form-group{display:flex;flex-direction:column;margin-bottom:12px}
+label{font-size:13px;margin-bottom:6px}
+input[type=text],input[type=password]{padding:10px;border-radius:6px;border:1px solid #e5e7eb}
+.muted{color:var(--muted);font-size:13px}
+.buy-btn {
+    background: #28a745;
+    color: white;
+    border: none;
+    padding: 6px 12px;
+    border-radius: 6px;
+    cursor: pointer;
+    margin-left: 10px;
+}
+
+.buy-btn:hover {
+    background: #218838;
+}
+
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="logo"><div class="badge">ALS</div><div>ALS Bazaar</div></div>
+    <div class="search">
+      <input id="searchInput" placeholder="Search for products, e.g. shirt, pant, phone..." aria-label="search" />
+    </div>
+    <div class="top-actions">
+      <button id="gotoProductsBtn">Products</button>
+      <button id="gotoLoginBtn">Login</button>
+      <button id="cartBtn">Cart (0)</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- LOGIN VIEW -->
+<section id="loginView" class="centered" aria-hidden="false">
+<div class="login-box card">
+<h2 style="margin-top:0">Welcome to ALS Bazaar</h2>
+<p class="muted">Sign in and let your next shopping spree begin!"</p>
+<div class="form-group">
+<label for="email">Email</label>
+<input id="email" type="text" placeholder="you@example.com" />
+</div>
+<div class="form-group">
+<label for="password">Password</label>
+<input id="password" type="password" placeholder="Enter password" />
+</div>
+<div style="display:flex;gap:8px;align-items:center">
+<button id="loginBtn" class="btn btn-primary">Login</button>
+<button id="demoBtn" class="btn btn-outline">Use demo user</button>
+</div>
+<p class="muted" style="margin-top:12px">Don't have an account? This demo doesn't require one — just click <strong>Use demo user</strong>.</p>
+</div>
+</section>
+
+    <!-- PRODUCTS VIEW -->
+    <section id="productsView" style="display:none">
+      <div class="layout">
+        <aside class="sidebar">
+          <div class="card">
+            <h3 style="margin-top:0">Categories</h3>
+            <div id="categoryList" class="category-list"></div>
+          </div>
+
+          <div style="height:12px"></div>
+          <div class="card">
+            <h4 style="margin-top:0">Filters</h4>
+            <div class="muted">(click a category or use search)</div>
+          </div>
+        </aside>
+
+        <section class="products">
+          <div class="hstack" style="justify-content:space-between">
+            <div><h2 style="margin:0">Products</h2><div class="muted" id="resultsInfo">Showing all items</div></div>
+            <div class="hstack">
+              <select id="sortSelect">
+                <option value="relevance">Sort: Relevance</option>
+                <option value="price_asc">Price: Low to High</option>
+                <option value="price_desc">Price: High to Low</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="productList" style="margin-top:12px"></div>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // --- Data ---
+    const PRODUCTS = [
+      {id:1,title:'Classic Men Shirt',category:'Shirts',desc:'Cotton casual shirt',price:899,old:1299,img:'mens weare shirt.jpg'},
+      {id:2,title:'Slim Fit Chinos',category:'Pants',desc:'Comfort stretch fabric',price:1199,old:1699,img:'chino-black-2.webp'},
+      {id:3,title:'Wireless Earbuds',category:'Electronics',desc:'Bluetooth, 24h battery',price:2499,old:3999,img:'Earbuds.jpg'},
+      {id:4,title:'Stainless Steel Pan',category:'Kitchen Items',desc:'Non-stick 24cm',price:799,old:1299,img:'stain less pan.jpg'},
+      {id:5,title:'Leather Belt',category:'Accessories',desc:'Genuine leather, 110cm',price:499,old:899,img:'leather belt.jpg'},
+      {id:6,title:'Formal Shirt Women',category:'Shirts',desc:'Office wear',price:999,old:1499,img:'download.jpg'},
+      {id:7,title:'Jogger Pant',category:'Pants',desc:'Athleisure comfort',price:899,old:1299,img:'jogger pant.jpg'},
+      {id:8,title:'Mixer Grinder',category:'Electronics',desc:'500W powerful motor',price:3499,old:4999,img:'mixer grinder.jpg'},
+      {id:9,title:'Cutlery Set',category:'Kitchen Items',desc:'16 piece stainless',price:1499,old:2199,img:'cuttlery set.webp'},
+      {id:10,title:'Sunglasses',category:'Accessories',desc:'UV protection',price:699,old:1199,img:'sunglass.jpg'}
+    ];
+
+    const CATEGORIES = ['All','Shirts','Pants','Accessories','Electronics','Kitchen Items'];
+
+    // --- Elements ---
+    const loginView = document.getElementById('loginView');
+    const productsView = document.getElementById('productsView');
+    const gotoProductsBtn = document.getElementById('gotoProductsBtn');      
+    const gotoLoginBtn = document.getElementById('gotoLoginBtn');
+    const loginBtn = document.getElementById('loginBtn');
+    const demoBtn = document.getElementById('demoBtn');
+    const searchInput = document.getElementById('searchInput');
+    const categoryList = document.getElementById('categoryList');
+    const productList = document.getElementById('productList');
+    const resultsInfo = document.getElementById('resultsInfo');
+    const sortSelect = document.getElementById('sortSelect');
+    const cartBtn = document.getElementById('cartBtn');
+
+    let state = {user:null,category:'All',query:'',cart:[]};
+
+    // --- Simple navigation ---
+    function show(view){
+      if(view==='login'){loginView.style.display='flex';productsView.style.display='none';loginView.setAttribute('aria-hidden','false');productsView.setAttribute('aria-hidden','true');}
+      else{loginView.style.display='none';productsView.style.display='block';loginView.setAttribute('aria-hidden','true');productsView.setAttribute('aria-hidden','false');}
+    }
+
+    gotoProductsBtn.addEventListener('click',()=>{ show('products'); renderProducts(); });
+    gotoLoginBtn.addEventListener('click',()=>{ show('login'); });
+    cartBtn.addEventListener('click', () => {
+    window.location.href = "cart.html";
+    });
+
+    // --- Login (demo) ---
+    demoBtn.addEventListener('click',()=>{ document.getElementById('email').value='demo@als.test'; document.getElementById('password').value='demopass'; login(); });
+    loginBtn.addEventListener('click',login);
+
+    function login(){
+      const email = document.getElementById('email').value.trim();
+      const pwd = document.getElementById('password').value.trim();
+      if(!email || !pwd){alert('Please enter email and password');return}
+      // demo: accept any credentials
+      state.user = {email};
+      localStorage.setItem('als_user', JSON.stringify(state.user));
+      alert('Logged in as ' + email);
+      show('products'); renderProducts();
+    }
+
+    // --- Categories ---
+    function renderCategories(){
+      categoryList.innerHTML = '';
+      CATEGORIES.forEach(cat=>{
+        const el = document.createElement('div');
+        el.className = 'category-item';
+        if(state.category===cat) el.classList.add('active');
+        el.textContent = cat;
+        el.addEventListener('click',()=>{ state.category = cat; renderCategories(); renderProducts(); });
+        categoryList.appendChild(el);
+      });
+    }
+
+    // --- Products ---
+    function filterAndSort(list){
+      let out = list.filter(p=>{
+        const okCat = state.category==='All' || p.category===state.category;
+        const q = state.query.toLowerCase();
+        const okQuery = !q || p.title.toLowerCase().includes(q) || p.desc.toLowerCase().includes(q) || p.category.toLowerCase().includes(q);
+        return okCat && okQuery;
+      });
+      const sort = sortSelect.value;
+      if(sort==='price_asc') out.sort((a,b)=>a.price-b.price);
+      if(sort==='price_desc') out.sort((a,b)=>b.price-a.price);
+      return out;
+    }
+
+    function renderProducts() {
+
+    state.query = searchInput.value.trim();
+    const items = filterAndSort(PRODUCTS);
+
+    productList.innerHTML = "";  
+    resultsInfo.textContent = `Showing ${items.length} item${items.length !== 1 ? 's' : ''}`;
+
+    if(items.length === 0){
+        productList.innerHTML = '<div class="card">No products found</div>';
+        return;
+    }
+
+    items.forEach(p => {
+
+        const row = document.createElement('div'); 
+        row.className = 'prod-row card';
+
+        // Image
+        const img = document.createElement('img');
+        img.className = 'prod-image';
+        img.src = p.img;
+        img.alt = p.title;
+
+        // Info
+        const meta = document.createElement('div');
+        meta.className = 'prod-meta';
+
+        const title = document.createElement('div');
+        title.className = 'prod-title';
+        title.textContent = p.title;
+
+        const desc = document.createElement('div');
+        desc.className = 'prod-desc';
+        desc.textContent = p.desc;
+
+        const priceRow = document.createElement('div');
+        priceRow.className = 'hstack';
+
+        const price = document.createElement('div');
+        price.className = 'prod-price';
+        price.textContent = '₹' + p.price;
+
+        const old = document.createElement('div');
+        old.className = 'price-old';
+        old.textContent = '₹' + p.old;
+
+        priceRow.appendChild(price);
+        priceRow.appendChild(old);
+
+        meta.appendChild(title);
+        meta.appendChild(desc);
+        meta.appendChild(priceRow);
+
+        // ACTION BUTTONS
+        const buttons = document.createElement('div');
+        buttons.className = 'prod-actions';
+
+        const addBtn = document.createElement('button');
+        addBtn.className = 'btn btn-primary';
+        addBtn.textContent = 'Add to Cart';
+        addBtn.onclick = () => {
+    // add product to cart in localStorage
+    let cart = JSON.parse(localStorage.getItem("cart")) || [];
+    cart.push(p);
+    localStorage.setItem("cart", JSON.stringify(cart));
+
+    // show popup message only
+    alert(p.title + " added to cart!");
+};
+
+
+        const buyBtn = document.createElement('button');
+        buyBtn.className = 'buy-btn';
+        buyBtn.textContent = 'Buy Now';
+        buyBtn.onclick = () => {
+            window.location.href = `/buy/${p.id}`;
+        };
+
+        buttons.appendChild(addBtn);
+        buttons.appendChild(buyBtn);
+
+        // Build card
+        row.appendChild(img);
+        row.appendChild(meta);
+        row.appendChild(buttons);
+
+        productList.appendChild(row);
+    });
+}
+
+
+    // --- Cart ---
+    function addToCart(p) {
+    let cart = JSON.parse(localStorage.getItem("cart")) || [];
+    cart.push(p);
+    localStorage.setItem("cart", JSON.stringify(cart));
+
+    alert(p.title + " added to cart!"); // Only show message
+    // DO NOT redirect to cart.html here
+}
+    // --- Events ---
+    searchInput.addEventListener('input',()=>{ renderProducts(); });
+    sortSelect.addEventListener('change',()=>{ renderProducts(); });
+
+    // --- Init ---
+    (function init(){
+      // restore demo user if present
+      const saved = localStorage.getItem('als_user');
+      if(saved) state.user = JSON.parse(saved);
+      renderCategories();
+      renderProducts();
+      updateCartUI();
+      // show login by default if not logged in
+      if(state.user) show('products'); else show('login');
+    })();
+  </script>
+</body>
+</html>

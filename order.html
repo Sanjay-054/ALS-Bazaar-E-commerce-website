@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Order Successful</title>
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        background: url('payment image.jpg') no-repeat center center fixed;
+        background-size: cover;
+        margin: 0;
+        padding: 0;
+        color: #111;
+        text-align: center;
+    }
+
+    /* NAVBAR STYLE */
+    .navbar {
+        width: 100%;
+        background: #2874f0;
+        color: white;
+        padding: 15px 30px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        position: sticky;
+        top: 0;
+        z-index: 1000;
+    }
+
+    .nav-left {
+        font-size: 30px;
+        font-weight: bold;
+    }
+
+    .nav-right a {
+        color: white;
+        text-decoration: none;
+        margin-left: 25px;
+        font-size: 18px;
+        font-weight: 500;
+    }
+
+    .nav-right a:hover {
+        text-decoration: underline;
+    }
+
+    #cartCount {
+        background: yellow;
+        color: black;
+        padding: 2px 7px;
+        border-radius: 50%;
+        font-size: 14px;
+    }
+
+    /* CARD STYLE */
+    .card {
+        width: 450px;
+        margin: 50px auto;
+        background: rgba(255, 255, 255, 0.85);
+        border-radius: 15px;
+        padding: 25px;
+        box-shadow: 0 3px 10px rgba(0,0,0,0.15);
+        backdrop-filter: blur(6px);
+    }
+
+    .success-animation {
+        width: 120px;
+        margin: auto;
+    }
+
+    .big-text {
+        font-size: 25px;
+        font-weight: bold;
+        margin-top: 15px;
+    }
+
+    .info-box {
+        text-align: left;
+        margin-top: 20px;
+        background: #f8f8f8;
+        padding: 15px;
+        border-radius: 10px;
+    }
+
+    table {
+        width: 100%;
+        margin-top: 15px;
+        border-collapse: collapse;
+    }
+
+    table th, table td {
+        padding: 8px;
+        border-bottom: 1px solid #ccc;
+        text-align: left;
+    }
+
+    .btn {
+        width: 100%;
+        padding: 13px;
+        margin-top: 15px;
+        background: #2874f0;
+        color: #fff;
+        border: none;
+        border-radius: 8px;
+        font-size: 18px;
+        cursor: pointer;
+    }
+
+    .btn-outline {
+        width: 100%;
+        padding: 12px;
+        margin-top: 10px;
+        border: 2px solid #2874f0;
+        background: white;
+        color: #2874f0;
+        border-radius: 8px;
+        font-size: 17px;
+        cursor: pointer;
+    }
+
+    .small-text {
+        color: gray;
+        margin-top: 8px;
+    }
+
+    .tip-box {
+        margin-top: 15px;
+        background: #fffbcc;
+        padding: 10px;
+        border-radius: 8px;
+        font-size: 14px;
+        text-align: left;
+    }
+</style>
+</head>
+<body>
+
+<!-- ✅ NAVBAR ADDED -->
+<nav class="navbar">
+    <div class="nav-left">ALS Bazar</div>
+    
+</nav>
+
+<div class="card">
+    <img class="success-animation" src="" alt="Success">
+
+    <div class="big-text">Order Placed Successfully!</div>
+    <p class="small-text">A confirmation email has been sent to your registered ID.</p>
+
+    <div class="info-box">
+        <p><b>Order ID:</b> <span id="orderId"></span></p>
+        <p><b>Payment Method:</b> <span id="paymentMethod"></span></p>
+        <p><b>Estimated Standard Delivery:</b> <span id="standardDelivery"></span></p>
+        <p><b>Estimated Express Delivery:</b> <span id="expressDelivery"></span></p>
+    </div>
+
+    <table>
+        <thead>
+            <tr><th>Item</th><th>Price</th></tr>
+        </thead>
+        <tbody id="orderItemsTable"></tbody>
+    </table>
+
+    <div class="info-box">
+        <h3>Delivery Address</h3>
+        <p id="userAddress"></p>
+    </div>
+
+    <h3>Total: ₹<span id="totalAmount">0</span></h3>
+
+    <button class="btn" onclick="downloadInvoice()">Download Invoice</button>
+    <button class="btn-outline" onclick="trackOrder()">Track Your Order</button>
+    <button class="btn-outline" onclick="goHome()">Back to Home</button>
+
+    <div class="tip-box">
+        <b>Tip:</b> Buy 1 more item and get free delivery on your next order!
+    </div>
+</div>
+
+<script>
+// -------------------- UPDATE CART COUNT --------------------
+function updateCartCount() {
+    const cart = JSON.parse(localStorage.getItem("cart")) || [];
+    const cartCount = document.getElementById("cartCount");
+    if(cartCount) cartCount.textContent = cart.length;
+}
+updateCartCount();
+
+// -------------------- GET LAST ORDER --------------------
+const order = JSON.parse(localStorage.getItem("lastOrder"));
+
+// IF NO ORDER FOUND
+if (!order || !order.items || order.items.length === 0) {
+    document.body.innerHTML = "<h2>No order found!</h2>";
+} else {
+    // ELEMENT REFERENCES
+    const orderIdElem = document.getElementById("orderId");
+    const paymentElem = document.getElementById("paymentMethod");
+    const addressElem = document.getElementById("userAddress");
+    const tbody = document.getElementById("orderItemsTable");
+    const totalElem = document.getElementById("totalAmount");
+    const standardDeliveryElem = document.getElementById("standardDelivery");
+    const expressDeliveryElem = document.getElementById("expressDelivery");
+
+    // -------------------- ORDER DETAILS --------------------
+    const orderId = "ORD" + Math.floor(100000 + Math.random() * 900000);
+    orderIdElem.textContent = orderId;
+
+    paymentElem.textContent = order.payment;
+    addressElem.innerHTML = order.address || "John Doe<br>123 Street<br>City, State 000000<br>Phone: 9876543210";
+
+    let subtotal = 0;
+    order.items.forEach(item => {
+        subtotal += item.price;
+        const row = document.createElement("tr");
+        row.innerHTML = `<td>${item.title}</td><td>₹${item.price}</td>`;
+        tbody.appendChild(row);
+    });
+
+    totalElem.textContent = order.total || subtotal;
+    window.orderSubtotal = order.total || subtotal;
+
+    // -------------------- ESTIMATED DELIVERY --------------------
+    let standardDate = new Date();
+    standardDate.setDate(standardDate.getDate() + 4);
+    standardDeliveryElem.textContent = standardDate.toDateString();
+
+    let expressDate = new Date();
+    expressDate.setDate(expressDate.getDate() + 2);
+    expressDeliveryElem.textContent = expressDate.toDateString();
+}
+
+// -------------------- INVOICE DOWNLOAD --------------------
+function downloadInvoice() {
+    if (!order || !order.items) return alert("No order to download!");
+
+    let text = `ORDER INVOICE\n\nOrder ID: ${document.getElementById("orderId").textContent}\nPayment Method: ${order.payment}\nTotal: ₹${window.orderSubtotal}\n\nDelivery Address:\n${document.getElementById("userAddress").innerText}\n\nItems:\n`;
+    order.items.forEach(item => text += `${item.title} - ₹${item.price}\n`);
+    text += "\nThank you for shopping with us!";
+
+    const file = new Blob([text], { type: "text/plain" });
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(file);
+    link.download = "invoice.txt";
+    link.click();
+}
+
+// -------------------- TRACK ORDER --------------------
+function trackOrder() {
+    alert("Tracking page coming soon!");
+}
+
+// -------------------- BACK TO HOME --------------------
+function goHome() {
+    window.location.href = "index.html";
+}
+</script>
+
